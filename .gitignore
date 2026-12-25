@@ -1,0 +1,5 @@
+/input/
+/*.csv
+/codeC/exec
+/codeC/exec.exe
+*.o

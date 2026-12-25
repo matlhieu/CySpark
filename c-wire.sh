@@ -12,7 +12,7 @@ bash codeShell/intro.sh
 # Check if any argument matches "-h" and display the help
 for arg in "$@"; do
     if [[ "$arg" == "-h" ]]; then
-        cat HelpShell.txt
+        cat docs/aide.txt
         exit 1
     fi
 done
@@ -22,7 +22,7 @@ done
 if [ $# -ne 4 ] && [ $# -ne 3 ]; then
     echo "Bad number of arguments!"
     echo
-    cat HelpShell.txt
+    cat docs/aide.txt
     echo
     exit 2
 fi
@@ -36,7 +36,7 @@ fi
 if ! [ -f "$1" ] ; then
     echo "$1 does not exist !"
     echo
-    cat HelpShell.txt
+    cat docs/aide.txt
     echo
     exit 3
 fi
@@ -94,7 +94,7 @@ fi
 if [ -n "$POWER" ]; then
     if ! [[ "$POWER" =~ ^-?[0-9]+$ ]] || [ "$POWER" -le 0 ]; then
         echo "4th parameter is incorrect!"
-        cat HelpShell.txt
+        cat docs/aide.txt
         echo
         exit 8
     fi
@@ -103,8 +103,8 @@ fi
 echo
 echo "All parameters are valid."
 
-cp $FILEPATH input
-FILEPATH="input/$1"
+cp "$FILEPATH" input/
+FILEPATH="input/$(basename "$1")"
 
 
 if [ -z "$POWER" ]; then
@@ -115,32 +115,32 @@ if [ -z "$POWER" ]; then
         'hvb')
             
             touch "hvb_comp.csv"
-            echo "Station hvb: Capacity: Comsumers (companies) " > hvb_comp.csv
+            echo "Station hvb: Capacity: Consumers (companies) " > hvb_comp.csv
             cat "$FILEPATH" | tail -n+2 | grep -E "^[0-9]+;[0-9]+;-;-;" | tr '-' '0' | cut -d ';' -f 2,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> hvb_comp.csv
             ;;
         'hva')
             touch "hva_comp.csv"
-            echo "Station hva: Capacity: Comsumers (companiess) " > hva_comp.csv
+            echo "Station hva: Capacity: Consumers (companies) " > hva_comp.csv
             cat "$FILEPATH" | tail -n+2 | grep -E "^[0-9]+;[0-9-]+;[0-9]+;-;" | tr '-' '0' | cut -d ';' -f 3,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> hva_comp.csv
             ;;
         *)
             case $CONSUMER in
                 indiv)
                     touch "lv_indiv.csv"
-                    echo "Station lv: Capacity: Comsumers (individuals) " > lv_indiv.csv
+                    echo "Station lv: Capacity: Consumers (individuals) " > lv_indiv.csv
                     cat "$FILEPATH" | tail -n+2 | grep -E "^[0-9]+;-;[0-9-]+;[0-9]+;-;[0-9-]+" | tr '-' '0' | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> lv_indiv.csv
                     ;;
                 comp)
                     touch "lv_comp.csv"
-                    echo "Station lv: Capacity: Comsumers (companies) " > lv_comp.csv
+                    echo "Station lv: Capacity: Consumers (companies) " > lv_comp.csv
                     cat "$FILEPATH" | tail -n+2 | grep -E "^[0-9]+;-;[0-9-]+;[0-9]+;[0-9-]+;-;" | tr '-' '0' | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> lv_comp.csv
                     ;;
                 *)
                     temp="lv_all.csv"
-                    echo "Station lv: Capacity: Comsumers (all) " > "$temp"
+                    echo "Station lv: Capacity: Consumers (all) " > "$temp"
                     touch "$temp"
                     cat "$FILEPATH" | tail -n+2 | grep -E "^[0-9]+;-;[0-9-]+;[0-9]+;" | tr '-' '0' | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> "$temp"
-                    awk -F ':' '{print $1 ":" $2 ":" $3 ":" ($3 - $2)}' "$temp" | sort -t ':' -k4 -n |  head -n 10 | cut -d ':' -f 1,2,3 | sort -t ':' -k2 -n >> lv_all_minmax.csv
+                    awk -F ':' '{print $1 ":" $2 ":" $3 ":" ($3 - $2)}' "$temp" | sort -t ':' -k4 -n |  head -n 10 | cut -d ":" -f 1,2,3 | sort -t ":" -k2 -n > lv_all_minmax.csv
                     awk -F ':' '{print $1 ":" $2 ":" $3 ":" ($3 - $2)}' "$temp" | sort -t ':' -k4 -n |  tail -n 10 | cut -d ':' -f 1,2,3 | sort -t ':' -k2 -n >> lv_all_minmax.csv                       
                     ;;
             esac
@@ -157,31 +157,30 @@ else
     case "$STATION" in
             'hvb')
                 touch "hvb_comp_$POWER.csv"
-                echo "Station lv: Capacity: Comsumers (companies) " > hvb_comp_$POWER.csv
+                echo "Station hvb: Capacity: Consumers (companies) " > hvb_comp_$POWER.csv
                 cat "$FILEPATH" | tail -n+2 | grep -E "^$POWER;[0-9]+;-+;-;" | tr '-' '0' | cut -d ';' -f 2,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> hvb_comp_$POWER.csv
                 ;;
             'hva')
                  touch "hva_comp_$POWER.csv"
-                echo "Station hva: Capacity: Comsumers (companies) " > hva_comp_$POWER.csv
+                echo "Station hva: Capacity: Consumers (companies) " > hva_comp_$POWER.csv
                 cat "$FILEPATH" | tail -n+2 | grep -E "^$POWER;[0-9-]+;[0-9]+;-;" | tr '-' '0' | cut -d ';' -f 3,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> hva_comp_$POWER.csv
                 ;;
             *)
                 case $CONSUMER in
                                 'indiv')
                                     touch "lv_indiv_$POWER.csv"
-                                    echo "Station lv: Capacity: Comsumers (individuals) " > lv_indiv_$POWER.csv
-                                    cat $FILEPATH | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;-;[0-9-]+" | tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> lv_indiv_$POWER.csv
+                                    echo "Station lv: Capacity: Consumers (individuals) " > lv_indiv_$POWER.csv
+                                    cat "$FILEPATH" | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;-;[0-9-]+" | tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> lv_indiv_$POWER.csv
                                     ;;
                                     'comp')
                                     touch "lv_comp_$POWER.csv"
-                                    echo "Station lv: Capacity: Comsumers (companies) " > lv_comp_$POWER.csv
-                                     cat $FILEPATH | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;[0-9-]+;-;" | tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec |  sort -t ':' -k2 -n >> lv_comp_$POWER.csv
+                                    echo "Station lv: Capacity: Consumers (companies) " > lv_comp_$POWER.csv
+                                     cat "$FILEPATH" | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;[0-9-]+;-;" | tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec |  sort -t ':' -k2 -n >> lv_comp_$POWER.csv
                                     ;;
                                 *)
                                     var="lv_all_$POWER.csv"
-                                    echo "Station lv: Capacity: Comsumers (all)) " > "$var"
-                                    touch "$var" | mv "$var" temp
-                                    cat $FILEPATH | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;"| tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> "$var"
+                                    echo "Station lv: Capacity: Consumers (all) " > "$var"
+                                    cat "$FILEPATH" | tail -n+2 | grep -E "^$POWER;-;[0-9-]+;[0-9]+;"| tr - 0 | cut -d ';' -f 4,7,8 | ./codeC/exec | sort -t ':' -k2 -n >> "$var"
                                     awk -F ':' '{print $1 ":" $2 ":" $3 ":" ($3 - $2)}' "$var" | sort -t ':' -k4 -n |  head -n 10 | cut -d ':' -f 1,2,3 > lv_all_minmax_$POWER.csv
                                     awk -F ':' '{print $1 ":" $2 ":" $3 ":" ($3 - $2)}' "$var" | sort -t ':' -k4 -n |  tail -n 10 | cut -d ':' -f 1,2,3 >> lv_all_minmax_$POWER.csv
                                     ;;

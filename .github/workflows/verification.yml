@@ -1,0 +1,18 @@
+name: Vérification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TERM: xterm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traitement du jeu de test
+        run: bash c-wire.sh tests/test_wire.dat lv all
+      - name: Comparaison avec les résultats attendus
+        run: |
+          for f in lv_all lv_all_minmax; do
+            diff <(tail -n+2 tests/expected/$f.csv | tr -d '\r') <(tail -n+2 $f.csv)
+          done
